@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para Denisse • Feliz Navidad 2026</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond / Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', '"Cormorant Garamond"', 'Georgia', 'serif'],
+                        letter: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: {
+                            50: '#FDFBF6',
+                            100: '#F8F2E6',
+                            200: '#EFE3CD',
+                            300: '#E2CFAF',
+                        },
+                        gold: {
+                            300: '#F7E29C',
+                            400: '#E6C25A',
+                            500: '#C9A234',
+                            600: '#9A7820',
+                        },
+                        pine: {
+                            950: '#05120D',
+                            900: '#0B2118',
+                            800: '#133326',
+                            700: '#1C4A38',
+                        },
+                        wax: {
+                            500: '#A11D21',
+                            600: '#7D1418',
+                            700: '#5C0D10',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: radial-gradient(circle at 50% 10%, #194030 0%, #0B2118 45%, #05120D 100%);
+            color: #F8F2E6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Canvas de nieve y confeti */
+        #snowCanvas, #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+        }
+        #snowCanvas { z-index: 1; }
+        #confettiCanvas { z-index: 60; }
+
+        /* Escena del Sobre */
+        #envelopeScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.9s;
+        }
+        #envelopeScreen.opened {
+            opacity: 0;
+            transform: scale(1.06) translateY(-20px);
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 360px;
+            aspect-ratio: 4 / 3;
+            cursor: pointer;
+            perspective: 1200px;
+            filter: drop-shadow(0 28px 40px rgba(0, 0, 0, 0.65));
+            transition: transform 0.35s ease;
+        }
+        .envelope-wrapper:hover {
+            transform: translateY(-4px) scale(1.015);
+        }
+
+        .envelope-back {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(145deg, #EFE3CD 0%, #DFC9A4 100%);
+            border-radius: 14px;
+            border: 1.5px solid rgba(201, 162, 52, 0.65);
+            overflow: hidden;
+        }
+
+        /* Papel interior asomando */
+        .envelope-letter-preview {
+            position: absolute;
+            left: 7%;
+            right: 7%;
+            top: 8%;
+            bottom: 8%;
+            background: #FDFBF6;
+            border-radius: 8px;
+            border: 1px solid rgba(201, 162, 52, 0.4);
+            transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 18%;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        }
+        .envelope-wrapper.is-opening .envelope-letter-preview {
+            transform: translateY(-55%);
+        }
+
+        /* Solapa inferior y laterales */
+        .envelope-front {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+        .envelope-front::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(160deg, #F8F2E6 0%, #E7D6B8 100%);
+            clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+            border-top: 1px solid rgba(201, 162, 52, 0.5);
+        }
+        .envelope-front::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(0deg, rgba(190, 164, 120, 0.25) 0%, rgba(255, 255, 255, 0) 60%);
+            clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+        }
+
+        /* Solapa superior animada */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60%;
+            z-index: 4;
+            transform-origin: top center;
+            transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .envelope-flap-inner {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #133326 0%, #0D261C 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            border-top: 2px solid #C9A234;
+            position: relative;
+        }
+        .envelope-flap-inner::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 1px solid rgba(247, 226, 156, 0.35);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+        }
+        .envelope-wrapper.is-opening .envelope-flap {
+            transform: rotateX(175deg);
+            z-index: 1;
+        }
+
+        /* Sello de lacre rojo */
+        .wax-seal {
+            position: absolute;
+            top: 56%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 6;
+            width: 66px;
+            height: 66px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 35% 30%, #C92A30 0%, #8C171B 55%, #5C0D10 100%);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), inset 0 2px 6px rgba(255, 190, 190, 0.35), inset 0 -4px 8px rgba(40, 0, 0, 0.55);
+            border: 2px solid rgba(110, 18, 21, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #F7E29C;
+            transition: transform 0.35s ease, opacity 0.35s ease;
+            animation: sealPulse 2.6s infinite ease-in-out;
+        }
+        .wax-seal::before {
+            content: '';
+            position: absolute;
+            inset: 6px;
+            border-radius: 9999px;
+            border: 1px dashed rgba(247, 226, 156, 0.55);
+        }
+        .envelope-wrapper.is-opening .wax-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(1.25);
+        }
+
+        @keyframes sealPulse {
+            0%, 100% { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(230, 194, 90, 0.45); }
+            50% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 12px rgba(230, 194, 90, 0); }
+        }
+
+        /* Carta principal */
+        #letterContainer {
+            position: relative;
+            z-index: 10;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1s 0.3s ease, transform 1s 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+        #letterContainer.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .parchment-card {
+            background: linear-gradient(180deg, #FDFBF6 0%, #F8F2E6 100%);
+            color: #2A241E;
+            border: 1px solid rgba(201, 162, 52, 0.55);
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.55), 0 0 0 6px rgba(253, 251, 246, 0.08);
+        }
+
+        .gold-text {
+            background: linear-gradient(135deg, #F7E29C 0%, #D4AF37 55%, #F2D675 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-dark-text {
+            background: linear-gradient(135deg, #9A7820 0%, #C9A234 50%, #7D5E13 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Galería Polaroid */
+        .polaroid {
+            background: #FFFFFF;
+            padding: 10px 10px 30px 10px;
+            border-radius: 4px;
+            box-shadow: 0 12px 26px rgba(15, 23, 20, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(201, 162, 52, 0.22);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+            position: relative;
+        }
+        .polaroid:hover {
+            transform: rotate(0deg) scale(1.03) !important;
+            box-shadow: 0 20px 35px rgba(15, 23, 20, 0.24);
+            z-index: 20;
+        }
+        .polaroid-img-box {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 5;
+            overflow: hidden;
+            background: #133326;
+            border-radius: 2px;
+        }
+        .polaroid-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .polaroid-upload-btn {
+            position: absolute;
+            bottom: 6px;
+            right: 6px;
+            background: rgba(11, 33, 24, 0.8);
+            color: #F7E29C;
+            border: 1px solid rgba(247, 226, 156, 0.5);
+            font-size: 10px;
+            padding: 3px 7px;
+            border-radius: 9999px;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s ease;
+        }
+        .polaroid-upload-btn:hover {
+            background: #C9A234;
+            color: #0B2118;
+        }
+
+        /* Insignia dorada de recuerdo visto */
+        .viewed-badge {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            z-index: 15;
+            width: 22px;
+            height: 22px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #F7E29C 0%, #C9A234 100%);
+            color: #0B2118;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transform: scale(0.4);
+            transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+        .polaroid.is-viewed .viewed-badge {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Panel de desbloqueo y animación de botón dorado */
+        @keyframes goldGlow {
+            0%, 100% {
+                box-shadow: 0 10px 28px rgba(201, 162, 52, 0.35), 0 0 0 0 rgba(230, 194, 90, 0.55);
+            }
+            50% {
+                box-shadow: 0 14px 36px rgba(201, 162, 52, 0.55), 0 0 0 10px rgba(230, 194, 90, 0);
+            }
+        }
+        .btn-gold-unlocked {
+            animation: goldGlow 2.2s infinite ease-in-out;
+        }
+
+        #giftRevealWrapper {
+            transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #giftRevealWrapper.is-hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px) scale(0.96);
+        }
+        #giftRevealWrapper.is-revealed {
+            display: block;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Gift Card Dorada 3D */
+        .gift-card-perspective {
+            perspective: 1100px;
+        }
+        .gift-card-box {
+            background: linear-gradient(135deg, #133326 0%, #0B2118 42%, #3B1214 100%);
+            border: 2px solid #E6C25A;
+            box-shadow: 0 22px 45px rgba(0, 0, 0, 0.45), 0 0 28px rgba(201, 162, 52, 0.28);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            transition: transform 0.16s ease-out;
+        }
+        .gift-card-box::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -80%;
+            width: 55%;
+            height: 200%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(247,226,156,0.32) 50%, rgba(255,255,255,0) 100%);
+            transform: rotate(25deg);
+            animation: shimmer 3.8s infinite ease-in-out;
+            pointer-events: none;
+        }
+        @keyframes shimmer {
+            0% { left: -80%; }
+            55% { left: 135%; }
+            100% { left: 135%; }
+        }
+
+        /* Separador ornamental */
+        .ornament-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: #C9A234;
+        }
+        .ornament-divider::before,
+        .ornament-divider::after {
+            content: '';
+            height: 1px;
+            flex: 1;
+            max-width: 90px;
+            background: linear-gradient(90deg, transparent, #C9A234, transparent);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased">
+
+    <!-- Audio de fondo (opcional: subir musica.mp3 en la misma carpeta) -->
+    <audio id="bgMusic" src="musica.mp3" loop preload="auto" autoplay playsinline></audio>
+
+    <!-- Canvas de nieve y confeti -->
+    <canvas id="snowCanvas"></canvas>
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Barra flotante discreta superior (Música + Volver al sobre) -->
+    <header class="fixed top-3 left-0 right-0 z-50 px-4 flex items-center justify-between max-w-2xl mx-auto pointer-events-none">
+        <button id="reopenEnvelopeBtn" onclick="reopenEnvelope()" 
+                class="pointer-events-auto opacity-0 invisible transition-all duration-500 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-pine-900/80 border border-gold-400/40 text-gold-300 text-xs backdrop-blur-md hover:bg-pine-800 shadow-lg">
+            <i class="fa-regular fa-envelope"></i>
+            <span>Sobre</span>
+        </button>
+
+        <button id="musicBtn" onclick="toggleMusic(event)" 
+                class="pointer-events-auto flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-pine-900/80 border border-gold-400/45 text-gold-300 text-xs backdrop-blur-md hover:bg-pine-800 transition active:scale-95 shadow-lg ml-auto">
+            <i id="musicIcon" class="fa-solid fa-music"></i>
+            <span id="musicText">Música</span>
+        </button>
+    </header>
+
+    <!-- ==================== PANTALLA 1: SOBRE NAVIDEÑO SELLADO ==================== -->
+    <section id="envelopeScreen">
+        <div class="text-center mb-8 px-4">
+            <p class="text-[11px] uppercase tracking-[0.32em] text-gold-300/90 font-medium mb-2">
+                Feliz Navidad 2026 • Con todo nuestro amor
+            </p>
+            <h1 class="font-serif text-3xl sm:text-4xl font-bold gold-text mb-2">
+                Para Denisse
+            </h1>
+            <p class="font-letter italic text-cream-100/85 text-lg">
+                De Sofi, Pipe y Mario
+            </p>
+        </div>
+
+        <!-- Sobre Interactivo -->
+        <div id="envelopeWrapper" class="envelope-wrapper" onclick="openEnvelope()" role="button" tabindex="0" aria-label="Abrir tarjeta de Navidad para Denisse">
+            <div class="envelope-back"></div>
+            <div class="envelope-letter-preview">
+                <i class="fa-solid fa-holly-berry text-wax-500 text-lg mb-1"></i>
+                <span class="font-serif text-pine-900 text-sm font-semibold">Feliz Navidad, amor</span>
+            </div>
+            <div class="envelope-front"></div>
+            <div class="envelope-flap">
+                <div class="envelope-flap-inner"></div>
+            </div>
+            <!-- Sello de lacre rojo -->
+            <div class="wax-seal">
+                <span class="font-serif text-2xl font-bold italic">D</span>
+            </div>
+        </div>
+
+        <p class="mt-8 text-xs tracking-[0.2em] uppercase text-gold-300/85 flex items-center gap-2 animate-pulse">
+            <i class="fa-solid fa-hand-pointer"></i>
+            <span>Toca el sello para abrir tu carta</span>
+        </p>
+    </section>
+
+    <!-- ==================== PANTALLA 2: CARTA ROMÁNTICA + POLAROIDS + GIFT CARD ==================== -->
+    <main id="letterContainer" class="max-w-xl mx-auto px-4 pt-16 pb-16">
+        <article class="parchment-card rounded-2xl p-6 sm:p-10 relative overflow-hidden">
+            
+            <!-- Detalle sutil superior -->
+            <div class="text-center mb-6">
+                <span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.28em] text-wax-500 font-semibold mb-2">
+                    <i class="fa-solid fa-holly-berry"></i>
+                    <span>Navidad 2026</span>
+                    <i class="fa-solid fa-holly-berry"></i>
+                </span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-pine-900 leading-tight">
+                    Mi querida Denisse
+                </h2>
+                <div class="ornament-divider my-4">
+                    <i class="fa-solid fa-star text-xs"></i>
+                </div>
+            </div>
+
+            <!-- Carta de amor emotiva -->
+            <div class="font-letter text-lg sm:text-xl leading-relaxed text-[#352E26] space-y-5">
+                <p>
+                    Esta Navidad no pude darte solo un regalo envuelto, sino detener el tiempo un segundo para decirte gracias. Gracias por estar siempre conmigo en este 2026 que nos puso a prueba y nos hizo crecer más que nunca.
+                </p>
+                <p>
+                    Este año <strong class="font-semibold text-pine-800">ambos asumimos nuevos desafíos en el trabajo</strong>, sosteniendo nuestros días con  cansancio, esfuerzo, paciencia y pero siempre con la certeza de que todo lo que construyendo es para nuestra familia y de la mano de Dios. Valoro cada sacrificio silencioso, nuestro <strong class="font-semibold text-pine-800">esfuerzo compartido como padres</strong> y todos esos pequeños momentos juntos o comidas por la noche que hicieron que cualquier día difícil fuera más liviano.
+                </p>
+                <p>
+                    Pero sobre todo, quiero decirte lo orgulloso que estoy de ti: Este año cumpliste una meta muy importante al <strong class="font-semibold text-wax-600">terminar tu magíster con éxito</strong> cerrando una etapa que se te costó mucho esfuerzo y sacrificio. Además, te atreviste a dar el paso de emprender como corredora. Se que aprender, insistir y no rendirte traerá frutos para Carmona- MCadoo Properties.
+                </p>
+                <p>
+                    Y cuando se va el sol, sigues dando lo mejor de ti: <strong class="font-semibold text-pine-800">tu rol de mamá, cuidando a Sofi y a Pipe todas las noches</strong> donde a pesar del cansancio, pesares del día, siempre estuviste ahí con el don que solo tú tienes. ser el abrazo y lugar seguro de Sofi y Pipe.
+                </p>
+                <p class="italic text-pine-800 text-xl sm:text-2xl text-center pt-2">
+                    “Gracias por ser mi esposa, mi soporte y el amor de mi vida. Feliz Navidad, amor.”
+                </p>
+                <p class="text-right font-serif font-semibold text-pine-900 text-lg">
+                    Con todo mi amor,<br>
+                    <span class="gold-dark-text text-2xl italic">Mario</span>
+                </p>
+            </div>
+
+            <!-- Separador hacia la galería -->
+            <div class="ornament-divider my-9">
+                <i class="fa-solid fa-heart text-xs text-wax-500"></i>
+            </div>
+
+            <!-- Galería Íntima Polaroid -->
+            <section class="mb-10">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6 text-center sm:text-left">
+                    <div>
+                        <p class="text-[10px] uppercase tracking-[0.25em] text-gold-600 font-semibold">Nuestros recuerdos</p>
+                        <h3 class="font-serif text-2xl font-bold text-pine-900">Momentos de nuestro 2026</h3>
+                    </div>
+                    <!-- Botón general: Cargar varias fotos -->
+                    <label class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-full bg-pine-900 text-gold-300 text-xs font-medium cursor-pointer hover:bg-pine-800 transition shadow-sm self-center sm:self-auto">
+                        <i class="fa-solid fa-images"></i>
+                        <span>Cargar varias fotos</span>
+                        <input id="bulkPhotoInput" type="file" accept="image/*" multiple class="hidden" onchange="handleBulkPhotos(event)">
+                    </label>
+                </div>
+
+                <!-- Barra y contador en vivo de recuerdos vistos -->
+                <div class="mb-5 bg-pine-900/5 border border-gold-500/25 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 text-xs font-medium text-pine-800">
+                        <i id="progressIcon" class="fa-regular fa-heart text-wax-500"></i>
+                        <span id="viewedCounterText">Recuerdos vistos: <strong class="text-pine-900">0 / 10</strong></span>
+                    </div>
+                    <div class="flex-1 max-w-[120px] h-1.5 bg-cream-300 rounded-full overflow-hidden">
+                        <div id="viewedProgressBar" class="h-full bg-gradient-to-r from-gold-600 via-gold-400 to-gold-500 rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- Grid Polaroid (10 fotos familiares) -->
+                <div id="polaroidGallery" class="grid grid-cols-2 gap-4 sm:gap-5">
+                    <!-- Generadas dinámicamente por JS -->
+                </div>
+            </section>
+
+            <!-- Separador hacia la Gift Card -->
+            <div class="ornament-divider my-9">
+                <i class="fa-solid fa-gift text-xs"></i>
+            </div>
+
+            <!-- Gift Card Dorada 3D con Panel de Desbloqueo -->
+            <section class="text-center">
+                <p class="text-[10px] uppercase tracking-[0.28em] text-wax-500 font-semibold mb-1">
+                    Un detalle para consentirte
+                </p>
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-pine-900 mb-5">
+                    Tu Regalo de Navidad
+                </h3>
+
+                <!-- Panel de bloqueo / desbloqueo -->
+                <div id="giftLockPanel" class="max-w-sm mx-auto rounded-2xl border border-gold-500/40 bg-cream-100/85 p-6 shadow-md mb-4">
+                    <div id="lockStateIcon" class="w-14 h-14 mx-auto mb-3 rounded-full bg-pine-900/10 border border-gold-500/35 flex items-center justify-center text-gold-600 text-xl transition-all duration-500">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                    <p id="lockStatusText" class="font-letter text-lg text-[#352E26] mb-4 leading-snug">
+                        Recorre nuestros 10 recuerdos para desbloquear tu sorpresa de Navidad…
+                    </p>
+                    <button id="unlockGiftBtn" disabled onclick="revealGiftCard()"
+                            class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-cream-300 text-[#6B5F50] font-semibold text-sm tracking-wide transition-all duration-500 cursor-not-allowed">
+                        <span id="unlockGiftBtnText">🎁 Descubrir mi regalo de Navidad</span>
+                    </button>
+                    <button type="button" onclick="revealGiftCard()"
+                            class="mt-3 text-[11px] text-[#7D6F5D] hover:text-pine-900 underline decoration-gold-500/40 underline-offset-2 transition">
+                        Ver regalo ahora
+                    </button>
+                </div>
+
+                <!-- Contenedor oculto de la Gift Card Dorada 3D -->
+                <div id="giftRevealWrapper" class="is-hidden">
+                    <div class="gift-card-perspective max-w-sm mx-auto mb-6">
+                        <div id="giftCard3D" class="gift-card-box rounded-2xl p-6 text-left text-cream-50">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-[10px] tracking-[0.24em] uppercase text-gold-300 font-semibold">Gift Card Verano 2027</span>
+                                <i class="fa-solid fa-snowflake text-gold-300/90 text-lg"></i>
+                            </div>
+                            <p class="font-serif text-xl sm:text-2xl font-bold gold-text leading-snug mb-3">
+                                Vale por ropa de verano
+                            </p>
+                            <p class="text-xs sm:text-sm text-cream-100/90 leading-relaxed font-light border-t border-gold-400/30 pt-3">
+                                Para que te compres la ropa de verano que más te guste, porque después de darlo todo por nosotros este año, mereces brillar y consentirte.
+                            </p>
+                            <div class="mt-4 pt-3 border-t border-white/15 flex items-center justify-between">
+                                <span class="font-serif italic text-gold-300 text-sm">— Sofi, Pipe y Mario</span>
+                                <i class="fa-solid fa-bag-shopping text-gold-300"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botón de confeti festivo -->
+                    <button id="confettiBtn" onclick="celebrateConfetti()" 
+                            class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-wax-600 via-wax-500 to-wax-600 text-gold-300 font-semibold text-sm tracking-wide shadow-xl hover:brightness-110 transition active:scale-95 border border-gold-400/45">
+                        <i class="fa-solid fa-sparkles"></i>
+                        <span id="confettiBtnText">¡Celebrar con confeti!</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Separador hacia la Gift Card -->
+            <div class="ornament-divider my-9">
+                <i class="fa-solid fa-gift text-xs"></i>
+            </div>
+
+            <!-- Gift Card Dorada 3D -->
+            <section class="text-center">
+                <p class="text-[10px] uppercase tracking-[0.28em] text-wax-500 font-semibold mb-1">
+                    Un detalle para consentirte
+                </p>
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-pine-900 mb-5">
+                    Tu Regalo de Navidad
+                </h3>
+
+                <div class="gift-card-perspective max-w-sm mx-auto mb-6">
+                    <div id="giftCard3D" class="gift-card-box rounded-2xl p-6 text-left text-cream-50">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[10px] tracking-[0.24em] uppercase text-gold-300 font-semibold">Gift Card Dorada</span>
+                            <i class="fa-solid fa-snowflake text-gold-300/90 text-lg"></i>
+                        </div>
+                        <p class="font-serif text-xl sm:text-2xl font-bold gold-text leading-snug mb-3">
+                            Vale por ropa de verano
+                        </p>
+                        <p class="text-xs sm:text-sm text-cream-100/90 leading-relaxed font-light border-t border-gold-400/30 pt-3">
+                            Para que te compres la ropa de verano que más te guste, porque después de darlo todo por nosotros este año, mereces brillar y consentirte.
+                        </p>
+                        <div class="mt-4 pt-3 border-t border-white/15 flex items-center justify-between">
+                            <span class="font-serif italic text-gold-300 text-sm">— Sofi, Pipe y Mario</span>
+                            <i class="fa-solid fa-bag-shopping text-gold-300"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón de confeti festivo -->
+                <button id="confettiBtn" onclick="celebrateConfetti()" 
+                        class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-wax-600 via-wax-500 to-wax-600 text-gold-300 font-semibold text-sm tracking-wide shadow-xl hover:brightness-110 transition active:scale-95 border border-gold-400/45">
+                    <i class="fa-solid fa-sparkles"></i>
+                    <span id="confettiBtnText">¡Celebrar con confeti!</span>
+                </button>
+            </section>
+
+            <!-- Pie de carta -->
+            <footer class="mt-10 pt-5 border-t border-cream-300 text-center">
+                <p class="font-letter italic text-sm text-[#6B5F50]">
+                    Hecho con amor para Denisse • Antofagasta, Navidad 2026
+                </p>
+            </footer>
+        </article>
+    </main>
+
+    <script>
+        /* ==================== DATOS DE LAS 10 FOTOS FAMILIARES ==================== */
+        const familyPhotos = [
+            { file: 'IMG_2195.jpg', caption: 'Aventuras juntos', rot: '-2.2deg' },
+            { file: 'IMG_4316.jpg', caption: 'Celebrando tu amor', rot: '2deg' },
+            { file: 'IMG_4657.jpg', caption: 'Nuestro hogar', rot: '-1.5deg' },
+            { file: 'e823752a-bcec-404b-a1dc-99671101f0e9.jpg', caption: 'Días felices', rot: '1.8deg' },
+            { file: 'IMG_2294.JPG', caption: 'Brillando siempre', rot: '-2deg' },
+            { file: 'IMG_2275.JPG', caption: 'Nuestra pequeña Sofi', rot: '1.6deg' },
+            { file: 'IMG_2262.JPG', caption: 'Nuestro gran Pipe', rot: '-1.8deg' },
+            { file: 'IMG_6030.jpg', caption: 'Siempre cuidándonos', rot: '2.2deg' },
+            { file: 'IMG_5273.jpg', caption: 'Hermanos unidos', rot: '-1.4deg' },
+            { file: 'IMG_4709.jpg', caption: 'Risas infinitas', rot: '1.7deg' }
+        ];
+
+        const viewedPhotos = new Set();
+        let giftUnlocked = false;
+        let photoObserver = null;
+
+        function updateViewedProgress() {
+            const count = viewedPhotos.size;
+            const total = familyPhotos.length;
+            const counterEl = document.getElementById('viewedCounterText');
+            const progressBar = document.getElementById('viewedProgressBar');
+            const progressIcon = document.getElementById('progressIcon');
+
+            if (counterEl) {
+                counterEl.innerHTML = `Recuerdos vistos: <strong class="text-pine-900">${count} / ${total}</strong>`;
+            }
+            if (progressBar) {
+                progressBar.style.width = `${Math.min(100, (count / total) * 100)}%`;
+            }
+            if (count >= total && !giftUnlocked) {
+                giftUnlocked = true;
+                if (progressIcon) {
+                    progressIcon.className = 'fa-solid fa-heart text-wax-500 animate-pulse';
+                }
+                const lockIcon = document.getElementById('lockStateIcon');
+                const lockText = document.getElementById('lockStatusText');
+                const unlockBtn = document.getElementById('unlockGiftBtn');
+
+                if (lockIcon) {
+                    lockIcon.innerHTML = '<i class="fa-solid fa-gift"></i>';
+                    lockIcon.className = 'w-14 h-14 mx-auto mb-3 rounded-full bg-gradient-to-br from-gold-300 to-gold-500 border border-gold-400 flex items-center justify-center text-pine-900 text-xl shadow-lg scale-110 transition-all duration-500';
+                }
+                if (lockText) {
+                    lockText.textContent = '¡Ya viste todos nuestros recuerdos de este 2026! Toca el botón para abrir tu sorpresa.';
+                }
+                if (unlockBtn) {
+                    unlockBtn.disabled = false;
+                    unlockBtn.className = 'w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-r from-gold-600 via-gold-300 to-gold-500 text-pine-900 font-bold text-sm tracking-wide shadow-xl hover:brightness-110 transition active:scale-95 cursor-pointer btn-gold-unlocked';
+                }
+            }
+        }
+
+        function markPhotoViewed(card, index) {
+            if (viewedPhotos.has(index)) return;
+            viewedPhotos.add(index);
+            card.classList.add('is-viewed');
+            updateViewedProgress();
+        }
+
+        function setupPhotoObserver() {
+            if (photoObserver) photoObserver.disconnect();
+            if (!('IntersectionObserver' in window)) return;
+
+            photoObserver = new IntersectionObserver((entries) => {
+                // Solo contar cuando la carta ya está visible/abierta
+                if (!isOpened) return;
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const card = entry.target;
+                        const index = parseInt(card.dataset.index, 10);
+                        markPhotoViewed(card, index);
+                    }
+                });
+            }, { threshold: 0.45 });
+
+            document.querySelectorAll('.polaroid').forEach(card => {
+                photoObserver.observe(card);
+            });
+        }
+
+        function revealGiftCard() {
+            const lockPanel = document.getElementById('giftLockPanel');
+            const revealWrapper = document.getElementById('giftRevealWrapper');
+
+            if (lockPanel) lockPanel.style.display = 'none';
+            if (revealWrapper) {
+                revealWrapper.classList.remove('is-hidden');
+                // Pequeño frame para disparar la transición
+                requestAnimationFrame(() => {
+                    revealWrapper.classList.add('is-revealed');
+                    revealWrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                });
+            }
+            celebrateConfetti();
+        }
+
+        function buildPolaroidGallery() {
+            const gallery = document.getElementById('polaroidGallery');
+            gallery.innerHTML = '';
+
+            familyPhotos.forEach((item, index) => {
+                const card = document.createElement('figure');
+                card.className = 'polaroid cursor-pointer';
+                card.style.transform = `rotate(${item.rot})`;
+                card.dataset.filename = item.file.toLowerCase();
+                card.dataset.index = index;
+                card.onclick = () => markPhotoViewed(card, index);
+
+                card.innerHTML = `
+                    <span class="viewed-badge" title="Recuerdo visto"><i class="fa-solid fa-check"></i></span>
+                    <div class="polaroid-img-box">
+                        <img src="${item.file}" alt="${item.caption}" loading="lazy"
+                             onerror="handlePhotoError(this, '${item.file}', '${item.caption}')">
+                        <label class="polaroid-upload-btn" onclick="event.stopPropagation()" title="Cargar ${item.file}">
+                            <i class="fa-solid fa-camera"></i>
+                            <input type="file" accept="image/*" class="hidden" onchange="loadSinglePhoto(event, this, ${index})">
+                        </label>
+                    </div>
+                    <figcaption class="font-letter italic text-center text-[#3A3229] text-sm sm:text-base mt-2 leading-tight">
+                        ${item.caption}
+                    </figcaption>
+                `;
+                gallery.appendChild(card);
+            });
+
+            setupPhotoObserver();
+            updateViewedProgress();
+        }
+
+        function handlePhotoError(img, fileName, caption) {
+            if (img.dataset.fallbackApplied) return;
+            img.dataset.fallbackApplied = 'true';
+            const text = encodeURIComponent(`${caption}\n(${fileName})`);
+            img.src = `https://placehold.co/400x500/133326/F7E29C?text=${text}`;
+        }
+
+        function loadSinglePhoto(event, input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = input.closest('.polaroid-img-box').querySelector('img');
+                img.src = e.target.result;
+                img.dataset.fallbackApplied = '';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleBulkPhotos(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+            const cards = Array.from(document.querySelectorAll('.polaroid'));
+
+            files.forEach((file, i) => {
+                const lowerName = file.name.toLowerCase();
+                // Intenta coincidir por nombre exacto o sin extensión
+                let targetCard = cards.find(c => {
+                    const cardFile = c.dataset.filename;
+                    return cardFile === lowerName || cardFile.split('.')[0] === lowerName.split('.')[0];
+                });
+                // Si no coincide por nombre, asigna por orden disponible
+                if (!targetCard && cards[i]) {
+                    targetCard = cards[i];
+                }
+                if (!targetCard) return;
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = targetCard.querySelector('img');
+                    img.src = e.target.result;
+                    img.dataset.fallbackApplied = '';
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        /* ==================== SOBRE NAVIDEÑO INTERACTIVO ==================== */
+        let isOpened = false;
+
+        function openEnvelope() {
+            if (isOpened) return;
+            isOpened = true;
+
+            const wrapper = document.getElementById('envelopeWrapper');
+            const screen = document.getElementById('envelopeScreen');
+            const letter = document.getElementById('letterContainer');
+            const reopenBtn = document.getElementById('reopenEnvelopeBtn');
+
+            wrapper.classList.add('is-opening');
+            startMusic();
+
+            setTimeout(() => {
+                screen.classList.add('opened');
+                letter.classList.add('visible');
+                reopenBtn.classList.remove('opacity-0', 'invisible');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 650);
+        }
+
+        function reopenEnvelope() {
+            isOpened = false;
+            const wrapper = document.getElementById('envelopeWrapper');
+            const screen = document.getElementById('envelopeScreen');
+            const letter = document.getElementById('letterContainer');
+            const reopenBtn = document.getElementById('reopenEnvelopeBtn');
+
+            letter.classList.remove('visible');
+            reopenBtn.classList.add('opacity-0', 'invisible');
+            screen.classList.remove('opened');
+            wrapper.classList.remove('is-opening');
+        }
+
+        /* ==================== MÚSICA: MP3 + FALLBACK CAJITA DE MÚSICA (WEB AUDIO API) ==================== */
+        const bgMusic = document.getElementById('bgMusic');
+        let musicPlaying = false;
+        let usingFallback = false;
+        let audioCtx = null;
+        let melodyTimer = null;
+
+        // Melodía suave estilo cajita de música ("Noche de Paz" inspirada)
+        const musicBoxNotes = [
+            { f: 392.00, d: 0.55 }, { f: 440.00, d: 0.25 }, { f: 392.00, d: 0.4 }, { f: 329.63, d: 0.9 },
+            { f: 392.00, d: 0.55 }, { f: 440.00, d: 0.25 }, { f: 392.00, d: 0.4 }, { f: 329.63, d: 0.9 },
+            { f: 587.33, d: 0.7 },  { f: 587.33, d: 0.35 }, { f: 493.88, d: 0.95 },
+            { f: 523.25, d: 0.7 },  { f: 523.25, d: 0.35 }, { f: 392.00, d: 0.95 }
+        ];
+        let noteIdx = 0;
+
+        function playMusicBoxNote() {
+            if (!musicPlaying || !usingFallback) return;
+            try {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContext();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const note = musicBoxNotes[noteIdx];
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(note.f, audioCtx.currentTime);
+
+                gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.075, audioCtx.currentTime + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + note.d + 0.6);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + note.d + 0.65);
+
+                noteIdx = (noteIdx + 1) % musicBoxNotes.length;
+                melodyTimer = setTimeout(playMusicBoxNote, note.d * 1000);
+            } catch (e) {
+                // Silencio seguro si el navegador bloquea Web Audio
+            }
+        }
+
+        function startMusic() {
+            if (musicPlaying) return;
+            musicPlaying = true;
+            updateMusicUI();
+
+            const playPromise = bgMusic.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    usingFallback = false;
+                }).catch(() => {
+                    // Si no hay musica.mp3 o falla, intentar cajita de música suave
+                    usingFallback = true;
+                    playMusicBoxNote();
+                });
+            } else {
+                usingFallback = true;
+                playMusicBoxNote();
+            }
+        }
+
+        function attemptAutoplayOnLoad() {
+            if (musicPlaying) return;
+            const playPromise = bgMusic.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    musicPlaying = true;
+                    usingFallback = false;
+                    updateMusicUI();
+                }).catch(() => {
+                    // El navegador bloqueó el autoplay hasta el primer gesto del usuario
+                    musicPlaying = false;
+                    updateMusicUI();
+                });
+            }
+        }
+
+        function handleFirstGesture() {
+            if (!musicPlaying) {
+                startMusic();
+            }
+            document.removeEventListener('pointerdown', handleFirstGesture);
+            document.removeEventListener('touchstart', handleFirstGesture);
+            document.removeEventListener('click', handleFirstGesture);
+        }
+
+        document.addEventListener('pointerdown', handleFirstGesture, { once: true, passive: true });
+        document.addEventListener('touchstart', handleFirstGesture, { once: true, passive: true });
+        document.addEventListener('click', handleFirstGesture, { once: true, passive: true });
+
+        function stopMusic() {
+            musicPlaying = false;
+            bgMusic.pause();
+            if (melodyTimer) clearTimeout(melodyTimer);
+            updateMusicUI();
+        }
+
+        function toggleMusic(event) {
+            if (event) event.stopPropagation();
+            if (musicPlaying) {
+                stopMusic();
+            } else {
+                startMusic();
+            }
+        }
+
+        function updateMusicUI() {
+            const icon = document.getElementById('musicIcon');
+            const text = document.getElementById('musicText');
+            if (musicPlaying) {
+                icon.className = 'fa-solid fa-pause';
+                text.textContent = 'Pausar';
+            } else {
+                icon.className = 'fa-solid fa-music';
+                text.textContent = 'Música';
+            }
+        }
+
+        /* ==================== GIFT CARD 3D ==================== */
+        const giftCard = document.getElementById('giftCard3D');
+        giftCard.addEventListener('mousemove', (e) => {
+            const rect = giftCard.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const rotateX = ((y - rect.height / 2) / (rect.height / 2)) * -9;
+            const rotateY = ((x - rect.width / 2) / (rect.width / 2)) * 9;
+            giftCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+        giftCard.addEventListener('mouseleave', () => {
+            giftCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        });
+
+        /* ==================== CANVAS 1: NIEVE SUTIL ==================== */
+        const snowCanvas = document.getElementById('snowCanvas');
+        const snowCtx = snowCanvas.getContext('2d');
+        let snowflakes = [];
+
+        function resizeCanvases() {
+            snowCanvas.width = window.innerWidth;
+            snowCanvas.height = window.innerHeight;
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+
+        function initSnow() {
+            snowflakes = [];
+            const count = Math.min(75, Math.floor(window.innerWidth / 15));
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    r: Math.random() * 2.1 + 0.6,
+                    speedY: Math.random() * 0.65 + 0.25,
+                    drift: Math.random() * 0.35 - 0.17,
+                    opacity: Math.random() * 0.55 + 0.2
+                });
+            }
+        }
+
+        function animateSnow() {
+            snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+            snowflakes.forEach(f => {
+                f.y += f.speedY;
+                f.x += f.drift + Math.sin(f.y * 0.01) * 0.22;
+                if (f.y > snowCanvas.height) { f.y = -6; f.x = Math.random() * snowCanvas.width; }
+                if (f.x > snowCanvas.width) f.x = 0;
+                if (f.x < 0) f.x = snowCanvas.width;
+
+                snowCtx.beginPath();
+                snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                snowCtx.fillStyle = `rgba(255, 250, 238, ${f.opacity})`;
+                snowCtx.fill();
+            });
+            requestAnimationFrame(animateSnow);
+        }
+
+        /* ==================== CANVAS 2: CONFETI FESTIVO ==================== */
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        const confettiCtx = confettiCanvas.getContext('2d');
+        let confettiPieces = [];
+        const confettiColors = ['#F7E29C', '#E6C25A', '#C9A234', '#A11D21', '#1C4A38', '#FFFFFF'];
+
+        function celebrateConfetti() {
+            const cx = confettiCanvas.width / 2;
+            const cy = confettiCanvas.height * 0.55;
+            for (let i = 0; i < 140; i++) {
+                confettiPieces.push({
+                    x: cx,
+                    y: cy,
+                    w: Math.random() * 8 + 4,
+                    h: Math.random() * 5 + 3,
+                    color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+                    vx: (Math.random() - 0.5) * 12,
+                    vy: (Math.random() * -11 - 4),
+                    rot: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 8,
+                    opacity: 1
+                });
+            }
+            const btnText = document.getElementById('confettiBtnText');
+            btnText.textContent = '¡Feliz Navidad, amor! ✨';
+            setTimeout(() => { btnText.textContent = '¡Celebrar con confeti!'; }, 2800);
+        }
+
+        function animateConfetti() {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            for (let i = confettiPieces.length - 1; i >= 0; i--) {
+                const p = confettiPieces[i];
+                p.vy += 0.14;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rot += p.rotSpeed;
+
+                confettiCtx.save();
+                confettiCtx.translate(p.x, p.y);
+                confettiCtx.rotate((p.rot * Math.PI) / 180);
+                confettiCtx.fillStyle = p.color;
+                confettiCtx.globalAlpha = p.opacity;
+                confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                confettiCtx.restore();
+
+                if (p.y > confettiCanvas.height + 24) {
+                    confettiPieces.splice(i, 1);
+                }
+            }
+            requestAnimationFrame(animateConfetti);
+        }
+
+        /* ==================== INICIALIZACIÓN ==================== */
+        window.addEventListener('resize', resizeCanvases);
+        document.addEventListener('DOMContentLoaded', () => {
+            attemptAutoplayOnLoad();
+        });
+        window.onload = function () {
+            resizeCanvases();
+            initSnow();
+            buildPolaroidGallery();
+            animateSnow();
+            animateConfetti();
+            attemptAutoplayOnLoad();
+        };
+    </script>
+</body>
+</html>
