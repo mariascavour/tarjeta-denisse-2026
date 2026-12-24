@@ -757,11 +757,57 @@
             updateViewedProgress();
         }
 
-        function handlePhotoError(img, fileName, caption) {
-            if (img.dataset.fallbackApplied) return;
-            img.dataset.fallbackApplied = 'true';
+        /* Si una foto no carga: detecta si es HEIC de iPhone (aunque diga .jpg) y la convierte a JPG */
+        let heicLibPromise = null;
+        function loadHeicLib() {
+            if (!heicLibPromise) {
+                heicLibPromise = new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = 'https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/iife/heic-to.js';
+                    script.onload = () => resolve(window.HeicTo);
+                    script.onerror = reject;
+                    document.head.appendChild(script);
+                });
+            }
+            return heicLibPromise;
+        }
+
+        async function isHeic(blob) {
+            const bytes = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+            const head = String.fromCharCode(...bytes);
+            return head.slice(4, 8) === 'ftyp' && /^(hei|hev|mif1|msf1)/.test(head.slice(8, 12));
+        }
+
+        async function toViewableUrl(blob) {
+            if (await isHeic(blob)) {
+                const HeicTo = await loadHeicLib();
+                blob = await HeicTo({ blob, type: 'image/jpeg', quality: 0.85 });
+            }
+            return URL.createObjectURL(blob);
+        }
+
+        function showPlaceholder(img, fileName, caption) {
             const text = encodeURIComponent(`${caption}\n(${fileName})`);
             img.src = `https://placehold.co/400x500/133326/F7E29C?text=${text}`;
+        }
+
+        async function handlePhotoError(img, fileName, caption) {
+            if (img.dataset.fallbackApplied === 'done') return;
+            if (img.dataset.fallbackApplied === 'converted') {
+                img.dataset.fallbackApplied = 'done';
+                showPlaceholder(img, fileName, caption);
+                return;
+            }
+            img.dataset.fallbackApplied = 'converted';
+            try {
+                const res = await fetch(fileName, { cache: 'reload' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                img.src = await toViewableUrl(await res.blob());
+            } catch (err) {
+                console.warn('No se pudo mostrar la foto', fileName, err);
+                img.dataset.fallbackApplied = 'done';
+                showPlaceholder(img, fileName, caption);
+            }
         }
 
         function loadSinglePhoto(event, input) {
